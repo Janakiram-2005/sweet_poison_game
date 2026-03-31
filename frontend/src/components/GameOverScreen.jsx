@@ -11,7 +11,7 @@ const GameOverScreen = ({ score, currentUser, activeTournament, onRestart, onMen
       const submitTournamentScore = async () => {
         setLoading(true);
         try {
-          const res = await fetch('http://localhost:8000/api/tournament/submit', {
+          const res = await fetch('/api/tournament/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ 
@@ -43,7 +43,7 @@ const GameOverScreen = ({ score, currentUser, activeTournament, onRestart, onMen
     
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/score', {
+      const response = await fetch('/api/score', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: currentUser.username, score })

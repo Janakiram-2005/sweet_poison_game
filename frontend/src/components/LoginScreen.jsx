@@ -17,7 +17,7 @@ const LoginScreen = ({ onLogin }) => {
 
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:8000/api/login', {
+      const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password })
@@ -84,10 +84,12 @@ const LoginScreen = ({ onLogin }) => {
           <button 
             type="submit"
             disabled={loading}
-            className="w-full mt-4 px-6 py-3 bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-400 hover:to-yellow-400 disabled:opacity-50 text-amber-950 font-black rounded-xl shadow-[0_0_15px_rgba(245,158,11,0.4)] transform hover:-translate-y-1 transition-all duration-200 text-lg tracking-widest uppercase"
+            className="w-full mt-2 px-6 py-3 bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-400 hover:to-yellow-400 disabled:opacity-50 text-amber-950 font-black rounded-xl shadow-[0_0_15px_rgba(245,158,11,0.4)] transform hover:-translate-y-1 transition-all duration-200 text-lg tracking-widest uppercase"
           >
             {loading ? "Logging in..." : "Enter Game"}
           </button>
+          
+
         </form>
       </div>
     </div>

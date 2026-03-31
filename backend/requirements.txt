@@ -3,3 +3,5 @@ motor
 pydantic
 uvicorn
 dnspython
+python-dotenv
+python-jose[cryptography]

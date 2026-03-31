@@ -7,7 +7,7 @@ const Leaderboard = ({ onBack }) => {
   useEffect(() => {
     const fetchScores = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/leaderboard');
+        const response = await fetch('/api/leaderboard');
         const data = await response.json();
         setScores(data.leaderboard || []);
       } catch (err) {

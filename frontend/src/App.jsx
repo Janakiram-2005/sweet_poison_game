@@ -23,6 +23,23 @@ function App() {
   const gameEngineRef = useRef(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const userParam = params.get('user');
+    if (userParam) {
+      fetch(`/api/user/${userParam}`)
+        .then(res => res.json())
+        .then(data => {
+          if(data.username) {
+            setCurrentUser({ username: data.username, coins: data.coins });
+            setGameState('menu');
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        })
+        .catch(err => console.error(err));
+    }
+  }, []);
+
+  useEffect(() => {
     if (gameState === 'playing' && canvasRef.current && !gameEngineRef.current) {
       gameEngineRef.current = new GameEngine(
         canvasRef.current,
@@ -73,8 +90,8 @@ function App() {
       )}
       
       <div 
-        className="relative bg-[#b74c3a] shadow-2xl ring-8 ring-amber-900 rounded-lg overflow-hidden flex-shrink-0"
-        style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}
+        className="relative bg-[#b74c3a] shadow-2xl ring-4 sm:ring-8 ring-amber-900 rounded-lg overflow-hidden flex-shrink-0 w-full max-w-[400px] sm:w-[400px]"
+        style={{ aspectRatio: '400/600', maxHeight: '100dvh' }}
       >
         {/* Game Canvas Container */}
         <canvas
@@ -188,7 +205,7 @@ function App() {
             onBack={() => setGameState('menu')}
             onCreateChallenge={async () => {
               try {
-                const res = await fetch('http://localhost:8000/api/tournament/create', {
+                const res = await fetch('/api/tournament/create', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ username: currentUser.username })
@@ -210,7 +227,7 @@ function App() {
             }}
             onJoinChallenge={async (id) => {
               try {
-                const res = await fetch('http://localhost:8000/api/tournament/join', {
+                const res = await fetch('/api/tournament/join', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ tournament_id: id, username: currentUser.username })
@@ -266,7 +283,7 @@ function App() {
             username={currentUser?.username}
             onMenu={async () => {
               try {
-                 const res = await fetch(`http://localhost:8000/api/user/${currentUser?.username}`);
+                 const res = await fetch(`/api/user/${currentUser?.username}`);
                  if (res.ok) {
                     const data = await res.json();
                     setCurrentUser({ username: data.username, coins: data.coins });
@@ -287,7 +304,7 @@ function App() {
       </div>
       
       {gameState === 'playing' ? (
-        <p className="mt-6 text-slate-400 font-medium">Use ← and → arrows to move • Dodge Ghosts</p>
+        <p className="mt-6 text-slate-400 font-medium text-center px-4">Tap, Click, or Up Arrow/Space to jump • Dodge Ghosts</p>
       ) : (
         <p className="mt-4 text-slate-500 text-sm max-w-sm text-center">
            A game matching the "Sweet Poison" style.

@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import RedirectResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel
@@ -6,6 +8,9 @@ from typing import Optional
 import os
 from datetime import datetime, timezone, timedelta
 from bson import ObjectId
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = FastAPI()
 
@@ -18,6 +23,7 @@ app.add_middleware(
 )
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb+srv://testuser:testpassword123@cluster0.vulsn3z.mongodb.net/?appName=Cluster0")
+JWT_SECRET = os.getenv("JWT_SECRET", "supersecretkey")
 
 client = None
 db = None
@@ -250,3 +256,15 @@ async def get_user(username: str):
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return {"username": user["username"], "coins": user["coins"]}
+
+# Serve frontend build in production
+FRONTEND_DIST = os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
+if os.path.exists(FRONTEND_DIST):
+    app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIST, "assets")), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def serve_frontend(full_path: str):
+        file_path = os.path.join(FRONTEND_DIST, full_path)
+        if os.path.isfile(file_path):
+            return FileResponse(file_path)
+        return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))

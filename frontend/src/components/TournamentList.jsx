@@ -6,7 +6,7 @@ const TournamentList = ({ currentUser, onCreateChallenge, onJoinChallenge, onBac
 
   const fetchTournaments = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/tournaments');
+      const res = await fetch('/api/tournaments');
       if (res.ok) {
         const data = await res.json();
         setTournaments(data.tournaments);
