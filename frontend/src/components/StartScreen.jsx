@@ -1,16 +1,25 @@
 import React from 'react';
 
-const StartScreen = ({ currentUser, onStart, onPlayTournament, onLeaderboard }) => {
+const StartScreen = ({ currentUser, onStart, onPlayTournament, onLeaderboard, onSignOut }) => {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/80 backdrop-blur-md z-20">
       
       {currentUser && (
-        <div className="absolute top-4 left-4 bg-gray-800/80 backdrop-blur-md px-5 py-2 rounded-xl border border-gray-700 shadow-lg">
-           <div className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">{currentUser.username}</div>
-           <div className="text-amber-500 font-black text-xl flex items-center gap-1.5">
-             <span>{currentUser.coins}</span> <span className="text-base leading-none">🪙</span>
-           </div>
-        </div>
+        <>
+          <div className="absolute top-4 left-4 bg-gray-800/80 backdrop-blur-md px-5 py-2 rounded-xl border border-gray-700 shadow-lg">
+             <div className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">{currentUser.username}</div>
+             <div className="text-amber-500 font-black text-xl flex items-center gap-1.5">
+               <span>{currentUser.coins}</span> <span className="text-base leading-none">🪙</span>
+             </div>
+          </div>
+          
+          <button 
+             onClick={onSignOut}
+             className="absolute top-4 right-4 bg-red-600/80 hover:bg-red-500 backdrop-blur-md px-4 py-2 text-xs font-bold text-white rounded-xl border border-red-700 shadow-md uppercase tracking-wider transition-all transform hover:-translate-y-0.5"
+          >
+             Sign Out
+          </button>
+        </>
       )}
 
       <div className="bg-gray-800/80 p-8 rounded-2xl shadow-2xl border border-gray-700 flex flex-col items-center text-center max-w-[85%] mt-12 w-[350px]">

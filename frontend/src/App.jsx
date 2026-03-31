@@ -196,6 +196,11 @@ function App() {
               setGameState('tournament_list');
             }}
             onLeaderboard={() => setGameState('leaderboard')} 
+            onSignOut={() => {
+               setCurrentUser(null);
+               setGameState('login');
+               window.history.replaceState({}, document.title, window.location.pathname);
+            }}
           />
         )}
 

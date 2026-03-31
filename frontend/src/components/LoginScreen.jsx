@@ -42,8 +42,8 @@ const LoginScreen = ({ onLogin }) => {
   };
 
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/90 backdrop-blur-md z-30">
-      <div className="bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 flex flex-col items-center w-[350px]">
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/90 backdrop-blur-md z-30 p-4">
+      <div className="bg-gray-800 p-6 sm:p-8 rounded-2xl shadow-2xl border border-gray-700 flex flex-col items-center w-full max-w-[350px]">
         <h2 className="text-3xl font-black mb-6 text-white uppercase tracking-widest">
           {isRegister ? "Sign Up" : "Login"}
         </h2>
@@ -60,7 +60,7 @@ const LoginScreen = ({ onLogin }) => {
               placeholder="Your Name"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              autoComplete="off"
+              autoComplete="username"
             />
           </div>
           
@@ -75,6 +75,7 @@ const LoginScreen = ({ onLogin }) => {
               placeholder="***"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete={isRegister ? "new-password" : "current-password"}
             />
           </div>
 
