@@ -5,22 +5,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel
 from typing import Optional
+from contextlib import asynccontextmanager
 import os
 from datetime import datetime, timezone, timedelta
 from bson import ObjectId
 from dotenv import load_dotenv
 
 load_dotenv()
-
-app = FastAPI()
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb+srv://testuser:testpassword123@cluster0.vulsn3z.mongodb.net/?appName=Cluster0")
 JWT_SECRET = os.getenv("JWT_SECRET", "supersecretkey")
@@ -31,8 +22,9 @@ scores_collection = None
 users_collection = None
 tournaments_collection = None
 
-@app.on_event("startup")
-async def startup_db_client():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
     global client, db, scores_collection, users_collection, tournaments_collection
     try:
         client = AsyncIOMotorClient(MONGO_URI)
@@ -43,11 +35,20 @@ async def startup_db_client():
         print("Connected to MongoDB!")
     except Exception as e:
         print(f"Error connecting to MongoDB: {e}")
-
-@app.on_event("shutdown")
-async def shutdown_db_client():
+    yield
+    # Shutdown
     if client:
         client.close()
+
+app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class ScoreSubmit(BaseModel):
     username: str
