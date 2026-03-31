@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #1a202c; /* Tailwind gray-900 */
+  color: white;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow: hidden; /* Important for game canvas */
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
