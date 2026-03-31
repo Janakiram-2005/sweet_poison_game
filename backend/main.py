@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from typing import Optional
 from contextlib import asynccontextmanager
 import os
+import hashlib
 from datetime import datetime, timezone, timedelta
 from bson import ObjectId
 from dotenv import load_dotenv
@@ -70,17 +71,40 @@ class TournamentSubmitRequest(BaseModel):
     username: str
     score: int
 
+def hash_password(password: str) -> str:
+    return hashlib.sha256(password.encode()).hexdigest()
+
+@app.post("/api/signup")
+async def signup(req: LoginRequest):
+    if len(req.username) > 20 or len(req.username) == 0:
+        raise HTTPException(status_code=400, detail="Invalid username")
+    if len(req.password) < 3:
+        raise HTTPException(status_code=400, detail="Password must be at least 3 characters")
+        
+    user = await users_collection.find_one({"username": req.username})
+    if user:
+        raise HTTPException(status_code=400, detail="Username already exists")
+        
+    new_user = {"username": req.username, "password": hash_password(req.password), "coins": 1000}
+    await users_collection.insert_one(new_user)
+    return {"username": new_user["username"], "coins": new_user["coins"]}
+
 @app.post("/api/login")
 async def login(req: LoginRequest):
-    if req.password != "123":
-        raise HTTPException(status_code=401, detail="Invalid password")
     if len(req.username) > 20 or len(req.username) == 0:
         raise HTTPException(status_code=400, detail="Invalid username")
         
     user = await users_collection.find_one({"username": req.username})
+    
     if not user:
-        user = {"username": req.username, "coins": 1000}
-        await users_collection.insert_one(user)
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+        
+    # Check password (handle legacy users without password who used '123')
+    if "password" not in user:
+        if req.password != "123":
+            raise HTTPException(status_code=401, detail="Legacy users must use '123' as password")
+    elif user["password"] != hash_password(req.password):
+        raise HTTPException(status_code=401, detail="Invalid username or password")
     
     return {"username": user["username"], "coins": user["coins"]}
 
@@ -269,3 +293,8 @@ if os.path.exists(FRONTEND_DIST):
         if os.path.isfile(file_path):
             return FileResponse(file_path)
         return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.getenv("PORT", 8000))
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)

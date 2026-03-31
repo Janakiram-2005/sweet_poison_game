@@ -5,6 +5,7 @@ const LoginScreen = ({ onLogin }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isRegister, setIsRegister] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -16,8 +17,10 @@ const LoginScreen = ({ onLogin }) => {
     }
 
     setLoading(true);
+    const endpoint = isRegister ? '/api/signup' : '/api/login';
+    
     try {
-      const res = await fetch('/api/login', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password })
@@ -28,7 +31,7 @@ const LoginScreen = ({ onLogin }) => {
       if (res.ok) {
         onLogin(data.username, data.coins);
       } else {
-        setError(data.detail || "Invalid credentials!");
+        setError(data.detail || (isRegister ? "Registration failed" : "Invalid credentials!"));
       }
     } catch (err) {
       console.error(err);
@@ -42,7 +45,7 @@ const LoginScreen = ({ onLogin }) => {
     <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/90 backdrop-blur-md z-30">
       <div className="bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 flex flex-col items-center w-[350px]">
         <h2 className="text-3xl font-black mb-6 text-white uppercase tracking-widest">
-          Login
+          {isRegister ? "Sign Up" : "Login"}
         </h2>
         
         <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4">
@@ -86,10 +89,21 @@ const LoginScreen = ({ onLogin }) => {
             disabled={loading}
             className="w-full mt-2 px-6 py-3 bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-400 hover:to-yellow-400 disabled:opacity-50 text-amber-950 font-black rounded-xl shadow-[0_0_15px_rgba(245,158,11,0.4)] transform hover:-translate-y-1 transition-all duration-200 text-lg tracking-widest uppercase"
           >
-            {loading ? "Logging in..." : "Enter Game"}
+            {loading ? (isRegister ? "Creating..." : "Logging in...") : (isRegister ? "Create Account" : "Enter Game")}
           </button>
           
-
+          <div className="mt-4 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister(!isRegister);
+                setError('');
+              }}
+              className="text-gray-400 hover:text-white text-sm transition-colors uppercase tracking-wider font-bold"
+            >
+              {isRegister ? "Already have an account? Login" : "Need an account? Sign Up"}
+            </button>
+          </div>
         </form>
       </div>
     </div>
